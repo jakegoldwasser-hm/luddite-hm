@@ -30,6 +30,25 @@ step hd-hint     's#(use_fedcm_for_prompt: true, itp_support: true)#$1, hd: '\''
 # ...and anyone else is signed straight back out.
 step hm-only     's#(\n(\s*)me = data\.luddite;\n)#$1$2if (!/\@horacemann\\.org\$/i.test(me.email || '\'''\'')) { signOut(); \$('\''signInNote'\'').textContent = '\''Luddite HM is only for Horace Mann accounts. Sign in with your \@horacemann.org address.'\''; return; }\n#'
 
+# Phones: grading has to work on a teacher's phone (nothing else in Luddite HM needs to).
+# 1. The writing session page, where grading starts: its Live comments box sat over the page, so on a phone it
+#    starts as its bubble.
+step dock-phone  's#var dockMin = load\('\''luddite\.dockMin'\''\) === '\''1'\'';#var dockMin = load('\''luddite.dockMin'\'') === '\''1'\'' || (load('\''luddite.dockMin'\'') === null && matchMedia('\''(max-width: 700px)'\'').matches);#'
+# 2. A writing session's buttons sat beside its title, crushing it to a word a line and running off the screen;
+#    and grading's close button hung off the right edge.
+export HM_PHONE_CSS='
+  @media (max-width: 700px) {
+    .screen .head { flex-direction: column; align-items: stretch; }
+    .screen .head .row { justify-content: flex-start; }
+    #roomScreen .head { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    #roomScreen .head > .row { flex-wrap: wrap; padding-top: 0; }
+    #roomScreen .head > .row .menu .pop { left: 0; right: auto; }
+    #markScreen .markrow { flex-wrap: wrap; }
+    #markScreen .markrow #markPrev, #markScreen .markrow #markNext { width: auto; padding-left: 14px; padding-right: 14px; }
+  }
+'
+step phone-css   's#</head>#<style>$ENV{HM_PHONE_CSS}</style>\n</head>#'
+
 # Horace Mann administrators get "Administrator" at the top, linking to admin.html.
 step hm-admin   's#</body>(?!.*</body>)#<script src="hm-admin.js" defer></script>\n</body>#s'
 
